@@ -125,6 +125,12 @@
 | ------------------ | -------- | --------------------------- |
 | `cap-overview.jpg` | 800×600  | CAP intro — cohort learning |
 | `cap-who.jpg`      | 800×600  | Who should apply            |
+| `cap-phase-1.jpg`  | 800×600  | Phase 1 — electronics       |
+| `cap-phase-2.jpg`  | 800×600  | Phase 2 — firmware          |
+| `cap-phase-3.jpg`  | 800×600  | Phase 3 — dashboards        |
+| `cap-phase-4.jpg`  | 800×600  | Phase 4 — cloud             |
+| `cap-phase-5.jpg`  | 800×600  | Phase 5 — analytics         |
+| `cap-phase-6.jpg`  | 800×600  | Phase 6 — capstone          |
 
 
 ### `cap-overview.jpg`

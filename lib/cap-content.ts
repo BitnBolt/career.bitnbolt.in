@@ -12,6 +12,8 @@ export const capOverview = {
 export type CapRoadmapPhase = {
   phase: string;
   title: string;
+  work: string;
+  image: string;
   modules: { id: string; topic: string }[];
   duration: string;
 };
@@ -20,6 +22,8 @@ export const capRoadmap: CapRoadmapPhase[] = [
   {
     phase: "1",
     title: "Basic Electronics to excel IoT",
+    work: "Lab work with circuits, components, and first device interfacing — build the electronics foundation every IoT product needs.",
+    image: "/images/sections/cap-phase-1.jpg",
     modules: [
       { id: "1.1", topic: "Orientation to Electronics & IoT" },
       { id: "1.2", topic: "Electrical Fundamentals for Electronic Systems" },
@@ -31,6 +35,8 @@ export const capRoadmap: CapRoadmapPhase[] = [
   {
     phase: "2",
     title: "Embedded Firmware Engineering",
+    work: "Write C and Python on real MCUs, bring up sensors and actuators, and learn how firmware teams ship production device software.",
+    image: "/images/sections/cap-phase-2.jpg",
     modules: [
       {
         id: "2.1",
@@ -45,6 +51,8 @@ export const capRoadmap: CapRoadmapPhase[] = [
   {
     phase: "3",
     title: "Local Networks & Visual Dashboards",
+    work: "Connect devices over industrial protocols and build operator dashboards with live data and database-backed views.",
+    image: "/images/sections/cap-phase-3.jpg",
     modules: [
       { id: "3.1", topic: "Industrial Communication Protocols" },
       { id: "3.2", topic: "Dashboard Designing & Development" },
@@ -55,6 +63,8 @@ export const capRoadmap: CapRoadmapPhase[] = [
   {
     phase: "4",
     title: "Cloud Infrastructure",
+    work: "Move from local networks to cloud IoT platforms — device management, transport protocols, and enterprise AWS / Azure integration.",
+    image: "/images/sections/cap-phase-4.jpg",
     modules: [
       {
         id: "4.1",
@@ -70,6 +80,8 @@ export const capRoadmap: CapRoadmapPhase[] = [
   {
     phase: "5",
     title: "IoT Data Analytics & Edge Intelligence",
+    work: "Store high-volume telemetry, build live alerts, and apply predictive analytics so devices become decision systems.",
+    image: "/images/sections/cap-phase-5.jpg",
     modules: [
       { id: "5.1", topic: "High-Throughput Time-Series Storage" },
       { id: "5.2", topic: "Live Visualizations & Real-Time Alerts" },
@@ -80,6 +92,8 @@ export const capRoadmap: CapRoadmapPhase[] = [
   {
     phase: "6",
     title: "Capstone Project (Cohort-based)",
+    work: "Ship an end-to-end IoT prototype with your cohort — implementation, documentation, version control, and a prototype-to-product review.",
+    image: "/images/sections/cap-phase-6.jpg",
     modules: [
       { id: "6.1", topic: "Realtime Project Implementation with Report" },
       { id: "6.2", topic: "Open-Source Documentation & Version Control" },

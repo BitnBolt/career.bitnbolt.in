@@ -26,7 +26,7 @@ export function ContentImage({
   aspect = "4/3",
   priority = false,
   className = "",
-  showAssetHint = true,
+  showAssetHint = false,
   objectFit = "cover",
 }: ContentImageProps) {
   return (

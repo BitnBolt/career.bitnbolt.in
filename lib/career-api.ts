@@ -13,6 +13,7 @@ export type CareerJob = {
   stipend?: string;
   openings?: number;
   applicationDeadline?: string;
+  isOpen?: boolean;
   updatedAt?: string;
 };
 

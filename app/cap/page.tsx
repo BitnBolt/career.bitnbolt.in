@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CapApplyForm } from "@/components/cap/cap-apply-form";
 import { CapCurriculum } from "@/components/cap/cap-curriculum";
 import { ContentImage } from "@/components/content-image";
@@ -65,9 +64,9 @@ export default function CapPage() {
         <div className="section-container">
           <h2 className="heading-section">Program curriculum</h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-            Six phases from basic electronics through a cohort-based capstone.
-            Expand each phase to see its modules — the same structure you would
-            follow week by week in the program.
+            Six phases of real IoT work — electronics, firmware, dashboards,
+            cloud, analytics, and a cohort capstone. Expand each phase to see
+            what you will build and the modules you follow week by week.
           </p>
           <CapCurriculum phases={capRoadmap} />
         </div>

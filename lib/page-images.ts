@@ -1,9 +1,3 @@
-/**
- * Image placeholders — replace `asset` paths under /public when you have final art.
- * Until then, `src` uses /hero.png so layouts render correctly.
- */
-const placeholder = "/hero.png";
-
 export type PageImage = {
   src: string;
   alt: string;
@@ -62,18 +56,18 @@ export const pageImages = {
   ),
   faq: img("/images/sections/faq.jpg", "Frequently asked questions", 720, 600),
   internshipsBanner: img(
-    "/images/sections/internships.jpg",
+    "/images/sections/internships.png",
     "Internship programs at BitnBolt",
     1200,
     500,
   ),
   capBanner: img(
-    "/images/sections/cap.jpg",
+    "/images/sections/cap.png",
     "Career Accelerator Program",
     1200,
     500,
   ),
-  aboutBanner: img("/images/sections/about.jpg", "About BitnBolt careers", 1200, 500),
+  aboutBanner: img("/images/sections/about.png", "About BitnBolt careers", 1200, 500),
   faqBanner: img("/images/sections/faq-banner.jpg", "FAQ and support", 1200, 500),
   offer: {
     handsOn: img("/images/sections/offer-hands-on.jpg", "Hands-on work", 400, 300),
@@ -95,6 +89,12 @@ export const pageImages = {
   cap: {
     overview: img("/images/sections/cap-overview.jpg", "CAP cohort learning", 800, 600),
     who: img("/images/sections/cap-who.jpg", "Who should apply to CAP", 800, 600),
+    phase1: img("/images/sections/cap-phase-1.jpg", "Basic electronics lab work", 800, 600),
+    phase2: img("/images/sections/cap-phase-2.jpg", "Embedded firmware engineering", 800, 600),
+    phase3: img("/images/sections/cap-phase-3.jpg", "Dashboards and local networks", 800, 600),
+    phase4: img("/images/sections/cap-phase-4.jpg", "Cloud infrastructure", 800, 600),
+    phase5: img("/images/sections/cap-phase-5.jpg", "IoT data analytics", 800, 600),
+    phase6: img("/images/sections/cap-phase-6.jpg", "Capstone prototype", 800, 600),
   },
   about: {
     team: img("/images/sections/about-team.jpg", "BitnBolt engineering team", 800, 600),

@@ -11,6 +11,12 @@ export const metadata = {
 export default function FaqPage() {
   return (
     <main>
+      <PageHero
+        eyebrow="Support"
+        title="Frequently asked questions"
+        description="Answers about BitnBolt internships, CAP, duration, pay, and how selection works."
+        image={pageImages.faqBanner}
+      />
       <Faqs showHeading={false} />
     </main>
   );

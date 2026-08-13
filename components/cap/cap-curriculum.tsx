@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import type { CapRoadmapPhase } from "@/lib/cap-content";
 
 interface CapCurriculumProps {
@@ -147,24 +148,40 @@ export function CapCurriculum({ phases }: CapCurriculumProps) {
 
               {isOpen ? (
                 <div className="border-t border-gray-100 bg-gray-50/80 px-5 pb-5 sm:px-6 sm:pb-6">
-                  <ol className="space-y-2 pt-4">
-                    {phase.modules.map((module) => (
-                      <li
-                        key={module.id}
-                        className="flex gap-3 rounded-lg border border-gray-100 bg-white px-4 py-3.5 shadow-sm transition-colors hover:border-blue-100"
-                      >
-                        <ModuleIcon />
-                        <div className="min-w-0">
-                          <p className="font-mono text-xs font-semibold text-blue-600">
-                            Module {module.id}
-                          </p>
-                          <p className="mt-1 text-sm leading-relaxed text-[#0B1C2D]">
-                            {module.topic}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+                  <div className="grid gap-4 pt-4 lg:grid-cols-[minmax(0,220px)_1fr] lg:items-start">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm">
+                      <Image
+                        src={phase.image}
+                        alt=""
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 220px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div>
+                      <p className="text-sm leading-relaxed text-muted">
+                        {phase.work}
+                      </p>
+                      <ol className="mt-4 space-y-2">
+                        {phase.modules.map((module) => (
+                          <li
+                            key={module.id}
+                            className="flex gap-3 rounded-lg border border-gray-100 bg-white px-4 py-3.5 shadow-sm transition-colors hover:border-blue-100"
+                          >
+                            <ModuleIcon />
+                            <div className="min-w-0">
+                              <p className="font-mono text-xs font-semibold text-blue-600">
+                                Module {module.id}
+                              </p>
+                              <p className="mt-1 text-sm leading-relaxed text-[#0B1C2D]">
+                                {module.topic}
+                              </p>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
                 </div>
               ) : null}
             </article>

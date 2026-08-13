@@ -129,3 +129,65 @@ export function getInternshipCategory(id: string): InternshipCategory | undefine
 }
 
 export const defaultInternshipCategoryId = internshipCategories[0].id;
+
+function slugify(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Merge admin/API job fields onto a hardcoded track (admin edits win). */
+export function mergeCategoryWithJob(
+  base: InternshipCategory,
+  job?: {
+    title?: string;
+    category?: string;
+    slug?: string;
+    description?: string;
+    responsibilities?: string[];
+    requirements?: string[];
+  },
+): InternshipCategory {
+  if (!job) return base;
+
+  const intro = job.description
+    ? job.description
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : base.intro;
+
+  return {
+    id: job.slug || base.id,
+    tabLabel: job.category?.trim() || base.tabLabel,
+    title: job.title?.trim() || base.title,
+    intro: intro.length ? intro : base.intro,
+    indicativeRoles:
+      job.responsibilities?.map((r) => r.trim()).filter(Boolean).length
+        ? job.responsibilities.map((r) => r.trim()).filter(Boolean)
+        : base.indicativeRoles,
+    selectionNote:
+      job.requirements?.map((r) => r.trim()).filter(Boolean).length
+        ? job.requirements.map((r) => r.trim()).filter(Boolean).join(" ")
+        : base.selectionNote,
+  };
+}
+
+export function categoryFromJob(job: {
+  slug: string;
+  title: string;
+  category?: string;
+  description?: string;
+  responsibilities?: string[];
+  requirements?: string[];
+}): InternshipCategory {
+  return mergeCategoryWithJob(
+    {
+      id: job.slug || slugify(job.category || job.title),
+      tabLabel: job.category?.trim() || job.title,
+      title: job.title,
+      intro: [],
+      indicativeRoles: [],
+      selectionNote: "",
+    },
+    job,
+  );
+}

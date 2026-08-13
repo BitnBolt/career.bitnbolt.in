@@ -30,10 +30,14 @@ export function ApplyNowButton({
 }: ApplyNowButtonProps) {
   const { openApply } = useInternshipApply();
 
+  const disabled = !jobId;
+
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={() => {
+        if (disabled) return;
         const target: ApplyTarget = {
           categoryLabel,
           jobId,
@@ -42,7 +46,7 @@ export function ApplyNowButton({
         };
         openApply(target);
       }}
-      className={`${variants[variant]} ${className}`}
+      className={`${variants[variant]} ${className} disabled:cursor-not-allowed disabled:opacity-50`}
     >
       {children}
     </button>

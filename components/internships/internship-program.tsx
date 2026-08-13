@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApplyNowButton } from "@/components/internships/apply-now-button";
 import { ApplicationForm } from "@/components/internships/application-form";
 import { useInternshipApply } from "@/components/internships/internship-apply-provider";
 import {
+  categoryFromJob,
   defaultInternshipCategoryId,
   internshipCategories,
+  mergeCategoryWithJob,
   type InternshipCategory,
 } from "@/lib/internships";
 import {
@@ -106,12 +108,12 @@ function HomeApplyLauncher({
   const { openApply } = useInternshipApply();
 
   useEffect(() => {
-    if (searchParams.get("apply")) {
+    if (searchParams.get("apply") && job?._id && job.isOpen !== false) {
       openApply({
         categoryLabel,
-        jobId: job?._id,
-        jobTitle: job?.title || categoryLabel,
-        preferredTrack: job?.category || categoryLabel,
+        jobId: job._id,
+        jobTitle: job.title || categoryLabel,
+        preferredTrack: job.category || categoryLabel,
       });
     }
   }, [searchParams, categoryLabel, job, openApply]);
@@ -132,15 +134,20 @@ export function InternshipProgram({
   const [activeId, setActiveId] = useState(defaultInternshipCategoryId);
   const [jobs, setJobs] = useState<CareerJob[]>([]);
   const [jobsLoading, setJobsLoading] = useState(true);
+  const [jobsError, setJobsError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const items = await fetchCareerJobsClient();
-        if (!cancelled) setJobs(items);
+        if (!cancelled) {
+          setJobs(items);
+          setJobsError(false);
+        }
       } catch (err) {
         console.error(err);
+        if (!cancelled) setJobsError(true);
       } finally {
         if (!cancelled) setJobsLoading(false);
       }
@@ -162,20 +169,47 @@ export function InternshipProgram({
     [router, searchParams, basePath],
   );
 
-  useEffect(() => {
-    if (
-      categoryParam &&
-      internshipCategories.some((c) => c.id === categoryParam)
-    ) {
-      setActiveId(categoryParam);
+  const categories = useMemo(() => {
+    if (jobsError && jobs.length === 0) return internshipCategories;
+    if (!jobs.length) return internshipCategories;
+
+    const used = new Set<string>();
+    const merged: InternshipCategory[] = [];
+
+    for (const base of internshipCategories) {
+      const job = findJobForCategory(jobs, base.id);
+      if (!job) continue;
+      used.add(job._id);
+      merged.push(mergeCategoryWithJob(base, job));
     }
-  }, [categoryParam]);
+
+    for (const job of jobs) {
+      if (used.has(job._id)) continue;
+      merged.push(categoryFromJob(job));
+    }
+
+    return merged.length ? merged : internshipCategories;
+  }, [jobs, jobsError]);
+
+  const categoryIds = useMemo(() => categories.map((c) => c.id).join(","), [categories]);
+
+  useEffect(() => {
+    if (categoryParam && categories.some((c) => c.id === categoryParam)) {
+      setActiveId(categoryParam);
+      return;
+    }
+    if (!categories.some((c) => c.id === activeId)) {
+      setActiveId(categories[0]?.id || defaultInternshipCategoryId);
+    }
+  }, [categoryParam, categoryIds, categories, activeId]);
 
   const active =
-    internshipCategories.find((c) => c.id === activeId) ??
+    categories.find((c) => c.id === activeId) ??
+    categories[0] ??
     internshipCategories[0];
 
   const activeJob = findJobForCategory(jobs, active.id);
+  const applicationsOpen = Boolean(activeJob) && activeJob?.isOpen !== false;
 
   return (
     <>
@@ -195,7 +229,7 @@ export function InternshipProgram({
             role="tablist"
             aria-label="Internship categories"
           >
-            {internshipCategories.map((cat) => {
+            {categories.map((cat) => {
               const isActive = cat.id === activeId;
               return (
                 <button
@@ -217,7 +251,21 @@ export function InternshipProgram({
           </div>
 
           <div role="tabpanel" aria-labelledby={`tab-${active.id}`}>
-            <CategoryContent category={active} />
+            {jobsLoading ? (
+              <div className="pt-8 space-y-4" role="status" aria-label="Loading track details">
+                <SkeletonLine className="h-7 w-64" />
+                <SkeletonLine className="h-4 w-full max-w-2xl" />
+                <SkeletonLine className="h-4 w-full max-w-xl" />
+                <SkeletonLine className="mt-6 h-4 w-40" />
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <SkeletonLine key={i} className="h-4 w-48" />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <CategoryContent category={active} />
+            )}
           </div>
 
           {applyMode === "modal" ? (
@@ -236,13 +284,13 @@ export function InternshipProgram({
                       Ready to apply?
                     </p>
                     <p className="mt-2 max-w-xl text-sm text-muted">
-                      {activeJob
+                      {applicationsOpen
                         ? `Applications are open for the ${active.tabLabel} track.`
                         : `We are not accepting applications for ${active.tabLabel} right now.`}
                     </p>
                     <ApplyNowButton
                       categoryLabel={active.tabLabel}
-                      jobId={activeJob?._id}
+                      jobId={applicationsOpen ? activeJob?._id : undefined}
                       jobTitle={activeJob?.title}
                       preferredTrack={activeJob?.category || active.tabLabel}
                       className="mt-5"
@@ -261,7 +309,7 @@ export function InternshipProgram({
               <div className="mt-6 overflow-hidden rounded-lg border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
                 {jobsLoading ? (
                   <ApplicationFormSkeleton />
-                ) : activeJob ? (
+                ) : applicationsOpen && activeJob ? (
                   <ApplicationForm
                     key={activeJob._id}
                     jobId={activeJob._id}
