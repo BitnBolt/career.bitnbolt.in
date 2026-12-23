@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { submitCareerApplication } from "@/lib/career-api";
+import { startCertificatePayment, submitCareerApplication } from "@/lib/career-api";
+import { openCashfreeCheckout } from "@/lib/cashfree-checkout";
 
 interface ApplicationFormProps {
   jobId: string;
@@ -60,6 +61,21 @@ export function ApplicationForm({
       });
       if (!result.success) {
         setError(result.message);
+        return;
+      }
+      if (result.paymentToken) {
+        try {
+          const session = await startCertificatePayment(result.paymentToken);
+          if (!session.alreadyPaid) {
+            await openCashfreeCheckout(session.paymentSessionId, session.mode);
+          }
+        } catch (err) {
+          // The application is saved; the next page lets them retry the payment
+          console.error(err);
+        }
+        window.location.assign(
+          `/certificate?token=${encodeURIComponent(result.paymentToken)}&payment=return`,
+        );
         return;
       }
       setDone(true);
@@ -238,9 +254,9 @@ export function ApplicationForm({
             className="mt-0.5 h-4 w-4 shrink-0"
           />
           <span>
-            I understand that a certificate fee of{" "}
-            <strong>₹{certificateFee.toLocaleString("en-IN")}</strong> is payable after I
-            complete the internship. Nothing is charged now.
+            I agree to pay the internship fee of{" "}
+            <strong>₹{certificateFee.toLocaleString("en-IN")}</strong> now to confirm
+            my internship. My certificate is issued after I complete it.
           </span>
         </label>
       )}
@@ -252,7 +268,11 @@ export function ApplicationForm({
         disabled={submitting}
         className="btn-primary w-full sm:w-auto disabled:opacity-60"
       >
-        {submitting ? "Submitting…" : "Submit application"}
+        {submitting
+          ? "Please wait…"
+          : certificateFee != null
+            ? `Submit and pay ₹${certificateFee.toLocaleString("en-IN")}`
+            : "Submit application"}
       </button>
     </form>
   );

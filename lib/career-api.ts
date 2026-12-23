@@ -44,6 +44,8 @@ export type CertificateInfo = {
   fullName: string;
   jobTitle: string;
   completed: boolean;
+  confirmed: boolean;
+  canPay: boolean;
   compensationType: CompensationType;
   certificateFee?: number;
   feePaidAt?: string;
@@ -64,7 +66,7 @@ export function certificateFeeFor(job?: CareerJob): number | undefined {
 /** One-line payment terms for a role. */
 export function compensationText(job: CareerJob): string | null {
   if (job.compensationType === "paid_certificate") {
-    return `Certificate fee: ₹${job.certificateFee?.toLocaleString("en-IN")}, payable only after you complete the internship.`;
+    return `Internship fee: ₹${job.certificateFee?.toLocaleString("en-IN")}, paid when you apply. Includes your certificate on completion.`;
   }
   if (job.stipend) return `Stipend: ${job.stipend}`;
   // Older roles have no payment type set, so claim nothing about them
@@ -128,7 +130,7 @@ export async function fetchCareerJobClient(
 
 export async function submitCareerApplication(
   payload: ApplicationPayload,
-): Promise<{ success: boolean; message: string }> {
+): Promise<{ success: boolean; message: string; paymentToken?: string }> {
   const res = await fetch(`/api/career/applications`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -137,7 +139,11 @@ export async function submitCareerApplication(
       source: payload.source || "career.bitnbolt.in",
     }),
   });
-  const data = (await res.json()) as { success?: boolean; message?: string };
+  const data = (await res.json()) as {
+    success?: boolean;
+    message?: string;
+    data?: { paymentToken?: string };
+  };
   if (!res.ok) {
     return {
       success: false,
@@ -147,6 +153,7 @@ export async function submitCareerApplication(
   return {
     success: true,
     message: data.message || "Application submitted",
+    paymentToken: data.data?.paymentToken,
   };
 }
 

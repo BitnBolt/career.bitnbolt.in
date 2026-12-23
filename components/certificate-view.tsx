@@ -9,34 +9,7 @@ import {
   verifyCertificatePayment,
   type CertificateInfo,
 } from "@/lib/career-api";
-
-type CashfreeInstance = {
-  checkout: (options: {
-    paymentSessionId: string;
-    redirectTarget: string;
-  }) => Promise<{ error?: { message?: string } }>;
-};
-type CashfreeWindow = Window & {
-  Cashfree?: (options: { mode: string }) => CashfreeInstance;
-};
-
-const SDK_URL = "https://sdk.cashfree.com/js/v3/cashfree.js";
-
-function loadCashfree(): Promise<NonNullable<CashfreeWindow["Cashfree"]>> {
-  return new Promise((resolve, reject) => {
-    const w = window as CashfreeWindow;
-    if (w.Cashfree) return resolve(w.Cashfree);
-    const script = document.createElement("script");
-    const fail = () => {
-      script.remove();
-      reject(new Error("Payment page failed to load. Please try again."));
-    };
-    script.src = SDK_URL;
-    script.onload = () => (w.Cashfree ? resolve(w.Cashfree) : fail());
-    script.onerror = fail;
-    document.body.appendChild(script);
-  });
-}
+import { openCashfreeCheckout } from "@/lib/cashfree-checkout";
 
 function formatDate(value?: string) {
   if (!value) return "";
@@ -67,7 +40,7 @@ export function CertificateView() {
     (async () => {
       try {
         let data = await fetchCertificate(token);
-        if (returned && !data.certificate) {
+        if (returned && data.canPay) {
           data = await verifyCertificatePayment(token).catch(() => data);
           if (!cancelled && !data.feePaidAt) {
             setMessage(
@@ -103,16 +76,7 @@ export function CertificateView() {
     try {
       const session = await startCertificatePayment(token);
       if (!session.alreadyPaid) {
-        const Cashfree = await loadCashfree();
-        const result = await Cashfree({ mode: session.mode }).checkout({
-          paymentSessionId: session.paymentSessionId,
-          redirectTarget: "_modal",
-        });
-        if (result?.error) {
-          // Closing the window also lands here, so still check for a completed payment
-          await check();
-          return;
-        }
+        await openCashfreeCheckout(session.paymentSessionId, session.mode);
       }
       await check();
     } catch (error) {
@@ -187,25 +151,30 @@ export function CertificateView() {
     );
   }
 
-  const feeDue =
-    info.completed && info.compensationType === "paid_certificate" && !info.feePaidAt;
-
   return (
     <div className="card-bitnbolt mx-auto max-w-lg p-6">
-      <h1 className="heading-section">Internship certificate</h1>
+      <h1 className="heading-section">
+        {info.canPay
+          ? "Complete your payment"
+          : info.confirmed
+            ? "Internship confirmed"
+            : "Your internship"}
+      </h1>
       <p className="mt-3 text-sm text-foreground">
         {info.fullName} · {info.jobTitle}
       </p>
-      {feeDue ? (
+      {info.canPay ? (
         <>
           <div className="mt-6 flex items-center justify-between border-y border-gray-100 py-4">
-            <span className="text-sm text-muted">Certificate fee</span>
+            <span className="text-sm text-muted">Internship fee</span>
             <span className="text-xl font-bold text-[#0B1C2D]">
               ₹{info.certificateFee?.toLocaleString("en-IN")}
             </span>
           </div>
           <p className="mt-4 text-sm text-muted">
-            Your certificate is issued as soon as the payment is confirmed.
+            {info.completed
+              ? "Your certificate is issued as soon as the payment is confirmed."
+              : "Your internship is confirmed as soon as the payment is received."}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button
@@ -231,7 +200,7 @@ export function CertificateView() {
       ) : (
         <p className="mt-4 text-sm text-muted">
           {info.feePaidAt
-            ? "Your payment is received. Your certificate is being prepared."
+            ? "Your payment is received and a confirmation email is on its way. Your certificate will appear here after you complete the internship."
             : "Your certificate will appear here once your internship is marked complete."}
         </p>
       )}
