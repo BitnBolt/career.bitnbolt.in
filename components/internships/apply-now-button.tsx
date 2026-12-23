@@ -14,6 +14,7 @@ interface ApplyNowButtonProps {
   jobId?: string;
   jobTitle?: string;
   preferredTrack?: string;
+  certificateFee?: number;
   variant?: keyof typeof variants;
   className?: string;
   children?: React.ReactNode;
@@ -24,6 +25,7 @@ export function ApplyNowButton({
   jobId,
   jobTitle,
   preferredTrack,
+  certificateFee,
   variant = "primary",
   className = "",
   children = "Apply now",
@@ -43,6 +45,7 @@ export function ApplyNowButton({
           jobId,
           jobTitle: jobTitle || categoryLabel,
           preferredTrack: preferredTrack || categoryLabel,
+          certificateFee,
         };
         openApply(target);
       }}

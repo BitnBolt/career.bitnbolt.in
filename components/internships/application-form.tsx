@@ -7,6 +7,7 @@ interface ApplicationFormProps {
   jobId: string;
   jobTitle: string;
   preferredTrack?: string;
+  certificateFee?: number;
   compact?: boolean;
   onSuccess?: () => void;
 }
@@ -15,6 +16,7 @@ export function ApplicationForm({
   jobId,
   jobTitle,
   preferredTrack,
+  certificateFee,
   compact = false,
   onSuccess,
 }: ApplicationFormProps) {
@@ -29,6 +31,7 @@ export function ApplicationForm({
   const [portfolio, setPortfolio] = useState("");
   const [resumeUrl, setResumeUrl] = useState("");
   const [coverLetter, setCoverLetter] = useState("");
+  const [feeAccepted, setFeeAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -51,6 +54,7 @@ export function ApplicationForm({
         portfolio,
         preferredTrack,
         coverLetter,
+        acceptedCertificateFee: feeAccepted ? certificateFee : undefined,
         resumeUrl: resumeUrl || undefined,
         resumeFileName: resumeUrl ? "resume-link" : undefined,
       });
@@ -223,6 +227,23 @@ export function ApplicationForm({
           />
         </div>
       </div>
+
+      {certificateFee != null && (
+        <label className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-[#0B1C2D]">
+          <input
+            required
+            type="checkbox"
+            checked={feeAccepted}
+            onChange={(e) => setFeeAccepted(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0"
+          />
+          <span>
+            I understand that a certificate fee of{" "}
+            <strong>₹{certificateFee.toLocaleString("en-IN")}</strong> is payable after I
+            complete the internship. Nothing is charged now.
+          </span>
+        </label>
+      )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 

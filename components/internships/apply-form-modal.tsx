@@ -11,6 +11,7 @@ interface ApplyFormModalProps {
   jobTitle: string;
   categoryLabel: string;
   preferredTrack?: string;
+  certificateFee?: number;
 }
 
 export function ApplyFormModal({
@@ -20,6 +21,7 @@ export function ApplyFormModal({
   jobTitle,
   categoryLabel,
   preferredTrack,
+  certificateFee,
 }: ApplyFormModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -83,6 +85,7 @@ export function ApplyFormModal({
               jobId={jobId}
               jobTitle={jobTitle}
               preferredTrack={preferredTrack || categoryLabel}
+              certificateFee={certificateFee}
               compact
               onSuccess={onClose}
             />

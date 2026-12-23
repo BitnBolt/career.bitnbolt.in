@@ -15,6 +15,7 @@ export type ApplyTarget = {
   jobTitle?: string;
   categoryLabel?: string;
   preferredTrack?: string;
+  certificateFee?: number;
 };
 
 interface InternshipApplyContextValue {
@@ -45,6 +46,7 @@ export function InternshipApplyProvider({ children }: { children: ReactNode }) {
         jobTitle: arg.jobTitle || arg.categoryLabel || "Internship",
         jobId: arg.jobId,
         preferredTrack: arg.preferredTrack || arg.categoryLabel,
+        certificateFee: arg.certificateFee,
       });
     }
     setOpen(true);
@@ -67,6 +69,7 @@ export function InternshipApplyProvider({ children }: { children: ReactNode }) {
         jobTitle={target.jobTitle || "Role"}
         categoryLabel={target.categoryLabel || "Internship"}
         preferredTrack={target.preferredTrack}
+        certificateFee={target.certificateFee}
       />
     </InternshipApplyContext.Provider>
   );

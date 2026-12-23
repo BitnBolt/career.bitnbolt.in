@@ -1,3 +1,5 @@
+export type CompensationType = "unpaid" | "stipend" | "paid_certificate";
+
 export type CareerJob = {
   _id: string;
   title: string;
@@ -10,7 +12,9 @@ export type CareerJob = {
   responsibilities?: string[];
   requirements?: string[];
   duration?: string;
+  compensationType?: CompensationType;
   stipend?: string;
+  certificateFee?: number;
   openings?: number;
   applicationDeadline?: string;
   isOpen?: boolean;
@@ -33,7 +37,39 @@ export type ApplicationPayload = {
   resumeUrl?: string;
   resumeFileName?: string;
   source?: string;
+  acceptedCertificateFee?: number;
 };
+
+export type CertificateInfo = {
+  fullName: string;
+  jobTitle: string;
+  completed: boolean;
+  compensationType: CompensationType;
+  certificateFee?: number;
+  feePaidAt?: string;
+  internshipStart?: string;
+  internshipEnd?: string;
+  certificate: { number: string; issuedAt: string } | null;
+};
+
+export type CertificatePaymentSession =
+  | { alreadyPaid: true }
+  | { alreadyPaid: false; paymentSessionId: string; mode: string };
+
+/** Fee the applicant must accept, or undefined when the role has none. */
+export function certificateFeeFor(job?: CareerJob): number | undefined {
+  return job?.compensationType === "paid_certificate" ? job.certificateFee : undefined;
+}
+
+/** One-line payment terms for a role. */
+export function compensationText(job: CareerJob): string | null {
+  if (job.compensationType === "paid_certificate") {
+    return `Certificate fee: ₹${job.certificateFee?.toLocaleString("en-IN")}, payable only after you complete the internship.`;
+  }
+  if (job.stipend) return `Stipend: ${job.stipend}`;
+  // Older roles have no payment type set, so claim nothing about them
+  return job.compensationType === "unpaid" ? "Unpaid role. No fee is charged." : null;
+}
 
 /**
  * Browser → same-origin `/api/career/*` (proxied by next.config rewrites).
@@ -112,6 +148,35 @@ export async function submitCareerApplication(
     success: true,
     message: data.message || "Application submitted",
   };
+}
+
+async function certificateRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`/api/career/certificate${path}`, { cache: "no-store", ...init });
+  const body = (await res.json().catch(() => ({}))) as { message?: string; data?: T };
+  if (!res.ok || !body.data) {
+    throw new Error(body.message || "Something went wrong. Please try again.");
+  }
+  return body.data;
+}
+
+function postToken(token: string): RequestInit {
+  return {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  };
+}
+
+export function fetchCertificate(token: string) {
+  return certificateRequest<CertificateInfo>(`?token=${encodeURIComponent(token)}`);
+}
+
+export function startCertificatePayment(token: string) {
+  return certificateRequest<CertificatePaymentSession>("/pay", postToken(token));
+}
+
+export function verifyCertificatePayment(token: string) {
+  return certificateRequest<CertificateInfo>("/verify", postToken(token));
 }
 
 export function findJobForCategory(

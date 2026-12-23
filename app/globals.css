@@ -90,6 +90,17 @@ body {
   }
 }
 
+@media print {
+  body {
+    background: #fff;
+  }
+
+  body > header,
+  body > footer {
+    display: none;
+  }
+}
+
 .scrollbar-hide {
   scrollbar-width: none;
   -ms-overflow-style: none;

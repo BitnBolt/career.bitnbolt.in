@@ -13,6 +13,8 @@ import {
   type InternshipCategory,
 } from "@/lib/internships";
 import {
+  certificateFeeFor,
+  compensationText,
   fetchCareerJobsClient,
   findJobForCategory,
   type CareerJob,
@@ -40,7 +42,13 @@ function RoleIcon() {
   );
 }
 
-function CategoryContent({ category }: { category: InternshipCategory }) {
+function CategoryContent({
+  category,
+  job,
+}: {
+  category: InternshipCategory;
+  job?: CareerJob;
+}) {
   const midpoint = Math.ceil(category.indicativeRoles.length / 2);
   const leftRoles = category.indicativeRoles.slice(0, midpoint);
   const rightRoles = category.indicativeRoles.slice(midpoint);
@@ -50,6 +58,9 @@ function CategoryContent({ category }: { category: InternshipCategory }) {
       <h2 className="text-xl font-bold text-[#0B1C2D] sm:text-2xl">
         {category.title}
       </h2>
+      {job && compensationText(job) && (
+        <p className="mt-2 text-sm font-medium text-[#0B1C2D]">{compensationText(job)}</p>
+      )}
 
       {category.intro.map((paragraph) => (
         <p
@@ -114,6 +125,7 @@ function HomeApplyLauncher({
         jobId: job._id,
         jobTitle: job.title || categoryLabel,
         preferredTrack: job.category || categoryLabel,
+        certificateFee: certificateFeeFor(job),
       });
     }
   }, [searchParams, categoryLabel, job, openApply]);
@@ -264,7 +276,7 @@ export function InternshipProgram({
                 </div>
               </div>
             ) : (
-              <CategoryContent category={active} />
+              <CategoryContent category={active} job={activeJob} />
             )}
           </div>
 
@@ -293,6 +305,7 @@ export function InternshipProgram({
                       jobId={applicationsOpen ? activeJob?._id : undefined}
                       jobTitle={activeJob?.title}
                       preferredTrack={activeJob?.category || active.tabLabel}
+                      certificateFee={certificateFeeFor(activeJob)}
                       className="mt-5"
                     />
                   </>
@@ -315,6 +328,7 @@ export function InternshipProgram({
                     jobId={activeJob._id}
                     jobTitle={activeJob.title}
                     preferredTrack={activeJob.category || active.tabLabel}
+                    certificateFee={certificateFeeFor(activeJob)}
                   />
                 ) : (
                   <div className="py-6 text-center">
