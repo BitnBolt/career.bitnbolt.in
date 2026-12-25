@@ -1,31 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/components/providers/auth-provider";
-import { getApplicationsForUser } from "@/lib/auth/store";
+import { useEffect, useState } from "react";
+import { fetchMyApplications } from "@/lib/auth/api";
+import type { JobApplication } from "@/lib/auth/types";
 
-const statusLabels = {
+const statusLabels: Record<string, string> = {
+  payment_pending: "Payment pending",
   submitted: "Submitted",
   under_review: "Under review",
   interview: "Interview",
+  offered: "Offered",
+  active: "Active",
+  completed: "Completed",
   rejected: "Not selected",
-} as const;
+  withdrawn: "Withdrawn",
+};
 
 export function ApplicationsList() {
-  const { user } = useAuth();
-  if (!user) return null;
+  const [applications, setApplications] = useState<JobApplication[] | null>(null);
 
-  const applications = getApplicationsForUser(user.id).sort(
-    (a, b) =>
-      new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime(),
-  );
+  useEffect(() => {
+    fetchMyApplications().then(setApplications);
+  }, []);
+
+  if (!applications) {
+    return <p className="text-sm text-muted">Loading applications…</p>;
+  }
 
   if (applications.length === 0) {
     return (
       <div className="border border-border bg-surface p-8 text-center">
         <p className="font-medium text-foreground">No applications yet</p>
         <p className="mt-2 text-sm text-muted">
-          Browse internship tracks and submit your first application.
+          Browse internship tracks and submit your first application with this email.
         </p>
         <Link
           href="/internships"
@@ -45,12 +53,7 @@ export function ApplicationsList() {
           className="flex flex-col gap-3 p-5 transition-colors hover:bg-surface-muted sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <Link
-              href="/internships"
-              className="font-medium text-foreground transition-colors hover:text-accent"
-            >
-              {app.jobTitle}
-            </Link>
+            <p className="font-medium text-foreground">{app.jobTitle}</p>
             <p className="mt-1 text-xs text-muted">
               Applied{" "}
               {new Date(app.submittedAt).toLocaleDateString("en-IN", {
@@ -61,7 +64,7 @@ export function ApplicationsList() {
             </p>
           </div>
           <span className="bg-chip-bg px-2 py-1 text-xs font-medium text-foreground">
-            {statusLabels[app.status]}
+            {statusLabels[app.status] || app.status}
           </span>
         </li>
       ))}

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
+import { careerGoogleUrl } from "@/lib/auth/api";
 
 export function LoginForm() {
   const { login } = useAuth();
@@ -15,6 +16,11 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleHref, setGoogleHref] = useState("https://www.bitnbolt.in/auth/signin");
+
+  useEffect(() => {
+    setGoogleHref(careerGoogleUrl(redirect));
+  }, [redirect]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -39,7 +45,7 @@ export function LoginForm() {
       <div className="border-b border-border bg-surface-muted px-6 py-4">
         <h2 className="text-lg font-semibold text-foreground">Sign in</h2>
         <p className="mt-1 text-sm text-muted">
-          Access your profile and job applications.
+          Use your BitnBolt account to manage your career profile and applications.
         </p>
       </div>
 
@@ -91,8 +97,15 @@ export function LoginForm() {
           disabled={loading}
           className="w-full border border-accent bg-accent py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:border-accent-hover hover:bg-accent-hover disabled:opacity-60"
         >
-          {loading ? "Signing in…" : "Sign in"}
+          {loading ? "Signing in…" : "Sign in with BitnBolt"}
         </button>
+
+        <a
+          href={googleHref}
+          className="block w-full border border-border py-2.5 text-center text-sm font-medium text-foreground transition-colors hover:border-accent"
+        >
+          Continue with Google
+        </a>
       </div>
 
       <p className="border-t border-border px-6 py-4 text-center text-sm text-muted">

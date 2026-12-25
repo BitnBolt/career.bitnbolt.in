@@ -1,3 +1,4 @@
+import { HeaderAccount } from "@/components/header-account";
 import { HeaderApplyLink } from "@/components/header-apply-link";
 import { SiteMobileNav } from "@/components/site-mobile-nav";
 import { SiteLogo } from "@/components/site-logo";
@@ -24,6 +25,7 @@ export function SiteHeader() {
             >
               bitnbolt.in
             </a>
+            <HeaderAccount />
             <HeaderApplyLink />
             <SiteMobileNav />
           </div>

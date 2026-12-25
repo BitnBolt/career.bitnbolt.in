@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isActiveNavLink, siteNavLinks } from "@/lib/site-nav";
+import { useAuth } from "@/components/providers/auth-provider";
 
 function MenuIcon({ open }: { open: boolean }) {
   return (
@@ -30,6 +31,7 @@ function MenuIcon({ open }: { open: boolean }) {
 export function SiteMobileNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     setOpen(false);
@@ -99,6 +101,32 @@ export function SiteMobileNav() {
                   </li>
                 );
               })}
+              <li className="border-b border-gray-100">
+                {user ? (
+                  <div className="flex flex-col">
+                    <Link href="/profile" onClick={() => setOpen(false)} className="flex min-h-12 items-center px-4 py-3 text-base font-medium text-gray-700">
+                      Profile
+                    </Link>
+                    <Link href="/applications" onClick={() => setOpen(false)} className="flex min-h-12 items-center px-4 py-3 text-base font-medium text-gray-700">
+                      Applications
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        logout();
+                      }}
+                      className="flex min-h-12 items-center px-4 py-3 text-left text-base font-medium text-gray-700"
+                    >
+                      Sign out
+                    </button>
+                  </div>
+                ) : (
+                  <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-12 items-center px-4 py-3 text-base font-medium text-gray-700">
+                    Sign in
+                  </Link>
+                )}
+              </li>
               <li className="border-b border-gray-100">
                 <a
                   href="https://www.bitnbolt.in"

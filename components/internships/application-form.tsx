@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useAuth } from "@/components/providers/auth-provider";
 import { startCertificatePayment, submitCareerApplication } from "@/lib/career-api";
 import { openCashfreeCheckout } from "@/lib/cashfree-checkout";
 
@@ -36,6 +37,22 @@ export function ApplicationForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (!user) return;
+    const profile = user.profile;
+    setFullName((value) => value || `${profile.firstName} ${profile.lastName}`.trim());
+    setEmail((value) => value || user.email);
+    setPhone((value) => value || profile.phone);
+    setCollege((value) => value || profile.education[0]?.school || "");
+    setDegree((value) => value || profile.education[0]?.degree || "");
+    setGraduationYear((value) => value || profile.education[0]?.end || "");
+    setLinkedin((value) => value || profile.linkedin);
+    setGithub((value) => value || profile.github);
+    setPortfolio((value) => value || profile.portfolio);
+    setResumeUrl((value) => value || profile.resumeUrl);
+  }, [user]);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();

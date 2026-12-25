@@ -1,3 +1,35 @@
+export interface CareerProject {
+  name: string;
+  role: string;
+  url: string;
+  tech: string;
+  description: string;
+}
+
+export interface CareerEducation {
+  school: string;
+  degree: string;
+  field: string;
+  start: string;
+  end: string;
+  details: string;
+}
+
+export interface CareerExperience {
+  organization: string;
+  role: string;
+  start: string;
+  end: string;
+  details: string;
+}
+
+export interface CareerCertification {
+  name: string;
+  issuer: string;
+  year: string;
+  url: string;
+}
+
 export interface UserProfile {
   firstName: string;
   lastName: string;
@@ -8,36 +40,66 @@ export interface UserProfile {
   linkedin: string;
   github: string;
   portfolio: string;
-  skills: string;
-  education: string;
-  experience: string;
+  website: string;
+  skills: string[];
+  education: CareerEducation[];
+  experience: CareerExperience[];
+  projects: CareerProject[];
+  certifications: CareerCertification[];
+  languages: string;
+  achievements: string;
+  availability: string;
+  preferredRoles: string;
+  resumeUrl: string;
   resumeFileName: string;
 }
 
 export interface UserAccount {
   id: string;
   email: string;
-  passwordHash: string;
-  createdAt: string;
+  name: string;
   profile: UserProfile;
   profileComplete: boolean;
 }
 
-export interface Session {
-  userId: string;
-  email: string;
-}
-
 export interface JobApplication {
   id: string;
-  userId: string;
-  jobId: string;
   jobTitle: string;
-  coverLetter: string;
-  resumeFileName: string;
-  status: "submitted" | "under_review" | "interview" | "rejected";
+  status: string;
   submittedAt: string;
 }
+
+export const emptyProject = (): CareerProject => ({
+  name: "",
+  role: "",
+  url: "",
+  tech: "",
+  description: "",
+});
+
+export const emptyEducation = (): CareerEducation => ({
+  school: "",
+  degree: "",
+  field: "",
+  start: "",
+  end: "",
+  details: "",
+});
+
+export const emptyExperience = (): CareerExperience => ({
+  organization: "",
+  role: "",
+  start: "",
+  end: "",
+  details: "",
+});
+
+export const emptyCertification = (): CareerCertification => ({
+  name: "",
+  issuer: "",
+  year: "",
+  url: "",
+});
 
 export const emptyProfile = (): UserProfile => ({
   firstName: "",
@@ -49,9 +111,17 @@ export const emptyProfile = (): UserProfile => ({
   linkedin: "",
   github: "",
   portfolio: "",
-  skills: "",
-  education: "",
-  experience: "",
+  website: "",
+  skills: [],
+  education: [],
+  experience: [],
+  projects: [],
+  certifications: [],
+  languages: "",
+  achievements: "",
+  availability: "",
+  preferredRoles: "",
+  resumeUrl: "",
   resumeFileName: "",
 });
 
@@ -61,12 +131,25 @@ export function isProfileComplete(profile: UserProfile): boolean {
       profile.lastName.trim() &&
       profile.phone.trim() &&
       profile.location.trim() &&
-      profile.headline.trim() &&
-      profile.resumeFileName.trim(),
+      profile.headline.trim(),
   );
 }
 
 export function displayName(profile: UserProfile, email: string): string {
   const name = `${profile.firstName} ${profile.lastName}`.trim();
   return name || email.split("@")[0];
+}
+
+export function normalizeProfile(profile?: Partial<UserProfile> | null): UserProfile {
+  const base = emptyProfile();
+  if (!profile) return base;
+  return {
+    ...base,
+    ...profile,
+    skills: Array.isArray(profile.skills) ? profile.skills : [],
+    education: Array.isArray(profile.education) ? profile.education : [],
+    experience: Array.isArray(profile.experience) ? profile.experience : [],
+    projects: Array.isArray(profile.projects) ? profile.projects : [],
+    certifications: Array.isArray(profile.certifications) ? profile.certifications : [],
+  };
 }

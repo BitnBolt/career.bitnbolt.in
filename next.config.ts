@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const backend =
   process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, "") ||
-  "https://bitnbolt.in";
+  "https://www.bitnbolt.in";
 
 const nextConfig: NextConfig = {
   async redirects() {

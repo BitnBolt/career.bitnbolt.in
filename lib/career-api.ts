@@ -81,7 +81,7 @@ function apiBase() {
   if (typeof window !== "undefined") return "";
   return (
     process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, "") ||
-    "https://bitnbolt.in"
+    "https://www.bitnbolt.in"
   );
 }
 
