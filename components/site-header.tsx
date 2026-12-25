@@ -16,15 +16,19 @@ export function SiteHeader() {
             className="min-w-0"
           />
           <SiteNavDesktop />
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <a
               href="https://www.bitnbolt.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden min-h-11 items-center rounded-lg px-3 text-sm font-medium text-gray-600 transition-colors hover:text-blue-600 md:flex"
+              className="hidden items-center gap-1 text-sm font-medium text-gray-500 transition-colors hover:text-blue-600 lg:inline-flex"
             >
               bitnbolt.in
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
+                <path d="M3.5 8.5L8.5 3.5M4.5 3.5H8.5V7.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </a>
+            <span className="hidden h-5 w-px bg-gray-200 lg:block" aria-hidden />
             <HeaderAccount />
             <HeaderApplyLink />
             <SiteMobileNav />

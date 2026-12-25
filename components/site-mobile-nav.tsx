@@ -58,7 +58,7 @@ export function SiteMobileNav() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-50 hover:text-blue-600"
+        className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-50 hover:text-blue-600"
         aria-expanded={open}
         aria-controls="mobile-main-nav"
         aria-label={open ? "Close menu" : "Open menu"}
@@ -101,13 +101,14 @@ export function SiteMobileNav() {
                   </li>
                 );
               })}
-              <li className="border-b border-gray-100">
+              <li className="border-b border-gray-100 bg-gray-50 px-4 py-3">
                 {user ? (
-                  <div className="flex flex-col">
-                    <Link href="/profile" onClick={() => setOpen(false)} className="flex min-h-12 items-center px-4 py-3 text-base font-medium text-gray-700">
-                      Profile
+                  <div className="flex flex-col gap-1">
+                    <p className="text-sm font-semibold text-[#0B1C2D]">{user.profile.firstName || user.email}</p>
+                    <Link href="/profile" onClick={() => setOpen(false)} className="flex min-h-11 items-center text-sm font-medium text-gray-700">
+                      Career profile
                     </Link>
-                    <Link href="/applications" onClick={() => setOpen(false)} className="flex min-h-12 items-center px-4 py-3 text-base font-medium text-gray-700">
+                    <Link href="/applications" onClick={() => setOpen(false)} className="flex min-h-11 items-center text-sm font-medium text-gray-700">
                       Applications
                     </Link>
                     <button
@@ -116,13 +117,17 @@ export function SiteMobileNav() {
                         setOpen(false);
                         logout();
                       }}
-                      className="flex min-h-12 items-center px-4 py-3 text-left text-base font-medium text-gray-700"
+                      className="flex min-h-11 items-center text-left text-sm font-medium text-gray-700"
                     >
                       Sign out
                     </button>
                   </div>
                 ) : (
-                  <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-12 items-center px-4 py-3 text-base font-medium text-gray-700">
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className="flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-sm font-semibold text-[#0B1C2D]"
+                  >
                     Login with BitnBolt
                   </Link>
                 )}
