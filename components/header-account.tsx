@@ -17,7 +17,7 @@ export function HeaderAccount() {
         href="/login"
         className="hidden min-h-11 items-center rounded-lg px-3 text-sm font-medium text-gray-600 transition-colors hover:text-blue-600 md:flex"
       >
-        Sign in
+        Login with BitnBolt
       </Link>
     );
   }

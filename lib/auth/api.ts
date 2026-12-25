@@ -84,9 +84,24 @@ export async function fetchMyApplications(): Promise<JobApplication[]> {
   return data.data as JobApplication[];
 }
 
-export function careerGoogleUrl(nextPath: string) {
-  const next = `${window.location.origin}${nextPath.startsWith("/") ? nextPath : "/profile"}`;
+function bitnboltAuthHost() {
   const local = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-  const authHost = local ? "http://localhost:3000" : "https://www.bitnbolt.in";
-  return `${authHost}/api/career/auth/google?next=${encodeURIComponent(next)}`;
+  return local ? "http://localhost:3000" : "https://www.bitnbolt.in";
+}
+
+function careerReturnUrl(nextPath: string) {
+  return `${window.location.origin}${nextPath.startsWith("/") ? nextPath : "/profile"}`;
+}
+
+export function careerBitnboltUrl(nextPath: string) {
+  return `${bitnboltAuthHost()}/api/career/auth/google?next=${encodeURIComponent(careerReturnUrl(nextPath))}`;
+}
+
+export function careerBitnboltSignupUrl(nextPath: string) {
+  const callbackUrl = `/api/career/auth/google?next=${encodeURIComponent(careerReturnUrl(nextPath))}`;
+  return `${bitnboltAuthHost()}/auth/signup?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+}
+
+export function careerGoogleUrl(nextPath: string) {
+  return careerBitnboltUrl(nextPath);
 }

@@ -123,7 +123,7 @@ export function SiteMobileNav() {
                   </div>
                 ) : (
                   <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-12 items-center px-4 py-3 text-base font-medium text-gray-700">
-                    Sign in
+                    Login with BitnBolt
                   </Link>
                 )}
               </li>

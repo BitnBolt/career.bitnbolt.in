@@ -30,12 +30,12 @@ export function RequireAuth({ children, redirectTo }: RequireAuthProps) {
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <p className="text-sm text-muted">Redirecting to sign in…</p>
+        <p className="text-sm text-muted">Redirecting to BitnBolt login…</p>
         <Link
           href={loginHref}
           className="mt-4 inline-block text-sm font-medium text-accent transition-colors hover:text-accent-hover"
         >
-          Sign in
+          Login with BitnBolt
         </Link>
       </div>
     );
